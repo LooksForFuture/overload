@@ -5,7 +5,7 @@
 #include <gmath.h>
 
 #define INTENT_PUBLIC_FIELDS(field) \
-	field(intent, Vec2, movement)
+	field(intent, vec2, movement)
 
 decl_component(intent, INTENT_PUBLIC_FIELDS);
 

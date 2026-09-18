@@ -44,7 +44,7 @@ enum phEventType {
 typedef struct {
 	phBody body_a;
 	phBody body_b;
-	Vec2 normal;
+	vec2 normal;
 	float penetration;
 	enum phEventType type;
 } phCollisionEvent;
@@ -70,17 +70,17 @@ bool ph_is_body_enabled(phBody);
 
 void ph_set_body_enabled(phBody, bool);
 
-Vec2 ph_get_body_position(phBody);
+vec2 ph_get_body_position(phBody);
 
-void ph_set_body_position(phBody, Vec2);
+void ph_set_body_position(phBody, vec2);
 
 float ph_get_body_radius(phBody);
 
 void ph_set_body_radius(phBody, float);
 
-Vec2 ph_get_body_velocity(phBody);
+vec2 ph_get_body_velocity(phBody);
 
-void ph_set_body_velocity(phBody, Vec2);
+void ph_set_body_velocity(phBody, vec2);
 
 enum phBodyType ph_get_body_type(phBody);
 

@@ -38,22 +38,22 @@ static inline void srender_set_sprite_impl(EntityIndex id, int new_sprite)
 	srender_data.sprite[id] = new_sprite;
 }
 
-static inline Vec3 srender_color_impl(EntityIndex id)
+static inline vec3 srender_color_impl(EntityIndex id)
 {
 	return srender_data.color[id];
 }
 
-static inline void srender_set_color_impl(EntityIndex id, Vec3 new_color)
+static inline void srender_set_color_impl(EntityIndex id, vec3 new_color)
 {
 	srender_data.color[id] = new_color;
 }
 
-void srender_draw_all(Vec2 camera)
+void srender_draw_all(vec2 camera)
 {
 	for (int i = 1; i <= srender_data.count; i++) {
 		transform t;
-		Vec3 color;
-		Vec2 p, s;
+		vec3 color;
+		vec2 p, s;
 
 		t = transform_get(srender_data.rev_map[i]);
 		if (t.id == 0) continue;

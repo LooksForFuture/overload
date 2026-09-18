@@ -74,7 +74,7 @@ void editor_init(void)
 		struct nk_font *font;
 
 		nk_sdl_font_stash_begin(&atlas);
-		font = nk_font_atlas_add_default(atlas, 13 * font_scale,
+		font = nk_font_atlas_add_default(atlas, 15 * font_scale,
 						 &config);
 		nk_sdl_font_stash_end();
 		font->handle.height /= font_scale;

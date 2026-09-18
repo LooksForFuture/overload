@@ -19,6 +19,7 @@ typedef uint16_t EntityGeneration;
 
 /* a component must be able to expose these functions */
 typedef struct {
+	char *name;
 	void (*rem_entity)(Entity ent);
 	void (*rem_entity_immediately)(Entity ent);
 	void (*inspector_default)(Entity ent);

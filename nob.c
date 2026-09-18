@@ -68,10 +68,12 @@ int main(int argc, char **argv)
 	CHECK_HEADER("physics.h");
 	CHECK_HEADER("r_main.h");
 	CHECK_HEADER("srender.h");
+	CHECK_HEADER("status.h")
 	CHECK_HEADER("transform.h");
 
 compile_stage:
 	CACHE_COMPILE(glut);
+	CACHE_COMPILE(gmath);
 	CACHE_COMPILE(entity);
 	CACHE_COMPILE(physics);
 	CACHE_COMPILE(editor);
@@ -83,16 +85,25 @@ compile_stage:
 	CACHE_COMPILE(collider);
 	CACHE_COMPILE(intent);
 	CACHE_COMPILE(actuator);
+	CACHE_COMPILE(status);
 	CACHE_COMPILE(component_interfaces);
 	CACHE_COMPILE(main);
-	if (must_link && !NOB_CMD(CC, CFLAGS, WARNINGS,
-		     OBJ_DIR"/editor.o", OBJ_DIR"/inspector.o",
-		     OBJ_DIR"/r_main.o", OBJ_DIR"/glut.o",
-				  OBJ_DIR"/physics.o",
-		     OBJ_DIR"/entity.o", OBJ_DIR"/kb_input.o",
-		     OBJ_DIR"/transform.o", OBJ_DIR"/srender.o",
-		     OBJ_DIR"/collider.o", OBJ_DIR"/intent.o",
+	if (must_link &&
+	    !NOB_CMD(CC, CFLAGS, WARNINGS,
+		     OBJ_DIR"/editor.o",
+		     OBJ_DIR"/inspector.o",
+		     OBJ_DIR"/r_main.o",
+		     OBJ_DIR"/glut.o",
+		     OBJ_DIR"/gmath.o",
+		     OBJ_DIR"/physics.o",
+		     OBJ_DIR"/entity.o",
+		     OBJ_DIR"/kb_input.o",
+		     OBJ_DIR"/transform.o",
+		     OBJ_DIR"/srender.o",
+		     OBJ_DIR"/collider.o",
+		     OBJ_DIR"/intent.o",
 		     OBJ_DIR"/actuator.o",
+		     OBJ_DIR"/status.o",
 		     OBJ_DIR"/component_interfaces.o",
 		     "main.c",
 		     IFLAGS, LFLAGS,

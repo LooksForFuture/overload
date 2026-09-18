@@ -6,10 +6,10 @@
 
 #define SRENDER_PUBLIC_FIELDS(field) \
 	field(srender, int, sprite) \
-	field(srender, Vec3, color)
+	field(srender, vec3, color)
 
 decl_component(srender, SRENDER_PUBLIC_FIELDS);
 
-void srender_draw_all(Vec2);
+void srender_draw_all(vec2);
 
 #endif /* SRENDER_H */

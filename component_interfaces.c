@@ -5,8 +5,10 @@
 #include <collider.h>
 #include <intent.h>
 #include <actuator.h>
+#include <status.h>
 
-#define X(name) {name##_rem_entity, \
+#define X(name) {#name, \
+		name##_rem_entity, \
 		name##_rem_entity_immediately, \
 		name##_inspector_default},
 component_interface component_interfaces[] = {

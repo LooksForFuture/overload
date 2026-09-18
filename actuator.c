@@ -4,6 +4,7 @@
 
 #include <intent.h>
 #include <collider.h>
+#include <status.h>
 
 #define ACTUATOR_FIELDS(field) \
 	ACTUATOR_PUBLIC_FIELDS(field)
@@ -34,17 +35,22 @@ void actuator_update(void)
 	for (int ac = 1; ac <= actuator_data.count; ac++) {
 		intent i;
 		collider c;
+		status st;
 
 		if (!actuator_data.enabled[ac]) continue;
 
-		i = intent_get(actuator_data.rev_map[ac]);
+		Entity ent = actuator_data.rev_map[ac];
+		i = intent_get(ent);
 		if (i.id == 0) continue;
-		c = collider_get(actuator_data.rev_map[ac]);
+		c = collider_get(ent);
 		if (c.id == 0) continue;
+		st = status_get(ent);
+		if (st.id == 0) continue;
 
-		Vec2 movement = intent_movement(i);
-		movement.x *= 2;
-		movement.y *= 2;
+		float speed = status_speed(st);
+		vec2 movement = vec2_normal(intent_movement(i));
+		movement.x *= speed;
+		movement.y *= speed;
 		collider_set_velocity(c, movement);
 	}
 }

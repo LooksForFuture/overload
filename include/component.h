@@ -61,6 +61,16 @@
   (map, rev_map)
   Other than that, the (rem_pending) variable(s) are reserved in the
   name##_data struct by the macros.
+
+  The lifetime of a component is as follows:
+  init (no reliance on other components)
+  start (can rely on ither components)
+  game loop:
+    ...
+    components flush {
+      rem (no architectural changes allowed)
+    }
+  shutdown (no reliance on other components)
 */
 
 #include <gamedef.h>
@@ -77,12 +87,24 @@
 
 #ifndef NO_EDITOR
 
+#define component_field_inspector(component, type, name) { \
+		editor_layout_row_dynamic(0, 2); \
+		editor_label(#name":", ED_ALIGN_RIGHT); \
+		editor_label(#type, ED_ALIGN_LEFT); \
+		const type *p = &component##_data.name[handle.id]; \
+		type##_inspector_widget(ENTITY_INDEX(ent), p, \
+					component##_set_##name##_impl); \
+	}
+
 #define decl_component_inspector(name, public_fields) \
 	void name##_inspector_default(Entity ent) { \
 		if (editor_tree_push(ED_TREE_NODE, \
 				     #name, ED_MINIMIZED)) { \
 			name handle = name##_get(ent); \
 			public_fields(component_field_inspector); \
+			editor_layout_row_dynamic(0, 1); \
+			if (editor_button("remove")) \
+				name##_rem_entity(ent); \
 			editor_tree_pop(); \
 		} \
 	}
@@ -120,16 +142,6 @@
 #define component_copy_last_to_index(component, type, name) \
 	component##_data.name[index] = \
 		component##_data.name[component##_data.count];
-
-
-#define component_field_inspector(component, type, name) { \
-		editor_layout_row_dynamic(0, 2); \
-		editor_label(#name":", ED_ALIGN_RIGHT); \
-		editor_label(#type, ED_ALIGN_LEFT); \
-		const type *p = &component##_data.name[handle.id]; \
-		type##_inspector_widget(ENTITY_INDEX(ent), p, \
-					component##_set_##name##_impl); \
-	}
 
 #define component_get_set_impl(component, type, name) \
 	static inline type component##_##name##_impl(EntityIndex); \
@@ -192,6 +204,7 @@
 		ent_index = ENTITY_INDEX(ent); \
 		index = name##_data.map[ent_index]; \
 		if (index != 0) return (name){ index }; \
+		assert(name##_data.count + 1 < MAX_ENTITY_COUNT); \
 		index = ++name##_data.count; \
 		name##_data.map[ent_index] = index; \
 		name##_data.rev_map[index] = ent; \

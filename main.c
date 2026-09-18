@@ -17,11 +17,14 @@
 #include <collider.h>
 #include <intent.h>
 #include <actuator.h>
+#include <status.h>
 
 #include <SDL2/SDL.h>
 
 #include <stdio.h>
 #include <string.h>
+
+#define CAM_DEAD_ZONE 2.0f
 
 #define return_defer(val) do { result = (val); goto defer; } while (0)
 
@@ -45,7 +48,7 @@ void cleanup(void)
 int main(void)
 {
 	bool quit = false;
-	Entity player, camera, enemy1;
+	Entity player, camera;
 
 	InputMapper input_mappers[] = {
 		(InputMapper){"kb & mouse", kb_input_update},
@@ -73,16 +76,19 @@ int main(void)
 		collider c;
 		intent i;
 		actuator ac;
+		status st;
 		player = create_entity();
 		t = transform_add(player);
 		s = srender_add(player);
 		c = collider_add(player);
 		i = intent_add(player);(void)i;
 		ac = actuator_add(player);(void)ac;
-		transform_set_position(t, (Vec2){0, 0});
-		transform_set_scale(t, (Vec2){1, 1});
-		srender_set_color(s, (Vec3){0, 255, 0});
-		collider_set_velocity(c, (Vec2){0, 0});
+		st = status_add(player);
+		transform_set_position(t, (vec2){0, 0});
+		transform_set_scale(t, (vec2){1, 1});
+		srender_set_color(s, (vec3){0, 255, 0});
+		collider_set_velocity(c, (vec2){0, 0});
+		status_set_speed(st, 2.0f);
 	}
 
 	/* setup the camera */
@@ -90,21 +96,7 @@ int main(void)
 		transform t;
 		camera = create_entity();
 		t = transform_add(camera);
-		transform_set_position(t, (Vec2){0, 0});
-	}
-
-	/* setup enemy1 */
-	{
-		transform t;
-		srender s;
-		collider c;
-		enemy1 = create_entity();
-		t = transform_add(enemy1);
-		transform_set_position(t, (Vec2){-3, 0});
-		s = srender_add(enemy1);
-		srender_set_color(s, (Vec3){255, 0, 0});
-		c = collider_add(enemy1);
-		collider_set_velocity(c, (Vec2){1, 0});
+		transform_set_position(t, (vec2){0, 0});
 	}
 
 	game_input = (InputProfileStruct){0};
@@ -170,6 +162,16 @@ int main(void)
 		}
 		editor_end_poll();
 
+		/* update player input */
+		{
+			intent i = intent_get(player);
+			intent_set_movement(
+				i,
+				(vec2){game_input.current.movement.x,
+				game_input.current.movement.y});
+		}
+		actuator_update();
+		
 		/* fixed update */
 		tick += delta_time;
 		while (tick >= fixed_dt) {
@@ -177,18 +179,30 @@ int main(void)
 
 			ph_update(fixed_dt, 5);
 			collider_sync_physics();
-		}
 
-		/* update player input */
-		{
-			intent i = intent_get(player);
-			intent_set_movement(
-				i,
-				(Vec2){game_input.current.movement.x,
-				game_input.current.movement.y});
-		}
+			/* update the camera */
+			transform c_t = transform_get(camera);
+			transform p_t = transform_get(player);
 
-		actuator_update();
+			vec2 p_pos = transform_position(p_t);
+			vec2 c_pos = transform_position(c_t);
+
+			vec2 to_player = (vec2){p_pos.x - c_pos.x,
+				p_pos.y - c_pos.y};
+			float distance = vec2_length(to_player);
+
+			if (distance >= CAM_DEAD_ZONE) {
+				vec2 dir = vec2_normal(to_player);
+				float excess = distance - CAM_DEAD_ZONE;
+				float smoothing = 8.0f;
+				float amount = excess * smoothing *
+					fixed_dt;
+				if (amount > excess) amount = excess;
+				c_pos.x += dir.x * amount;
+				c_pos.y += dir.y * amount;
+				transform_set_position(c_t, c_pos);
+			}
+		}
 
 		flush_entities();
 		flush_all_components();
@@ -204,7 +218,7 @@ int main(void)
 				GAME_VIEW_HEIGHT});
 		{
 			transform t = transform_get(camera);
-			Vec2 pos = transform_position(t);
+			vec2 pos = transform_position(t);
 			srender_draw_all(pos);
 		}
 

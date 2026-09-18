@@ -59,15 +59,15 @@ static inline void ${COMPONENT_NAME_LOWER}_rem_private(Entity ent, EntityIndex i
 }
 
 static inline bool
-${COMPONENT_NAME_LOWER}_enabled_impl(${COMPONENT_NAME_LOWER} handle)
+${COMPONENT_NAME_LOWER}_enabled_impl(EntityIndex id)
 {
-	return ${COMPONENT_NAME_LOWER}_data.enabled[handle.id];
+	return ${COMPONENT_NAME_LOWER}_data.enabled[id];
 }
 
 static inline void
-${COMPONENT_NAME_LOWER}_set_enabled_impl(${COMPONENT_NAME_LOWER} handle, bool enabled)
+${COMPONENT_NAME_LOWER}_set_enabled_impl(EntityIndex id, bool enabled)
 {
-	${COMPONENT_NAME_LOWER}_data.enabled[handle.id] = enabled;
+	${COMPONENT_NAME_LOWER}_data.enabled[id] = enabled;
 }
 EOF
 

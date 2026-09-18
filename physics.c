@@ -347,17 +347,17 @@ void ph_set_body_enabled(phBody body, bool state)
 	}
 }
 
-Vec2 ph_get_body_position(phBody body)
+vec2 ph_get_body_position(phBody body)
 {
 	if (ph_is_body_valid(body)) {
 		phBodyIndex index = slots[PH_INDEX(body)].index;
-		return (Vec2){bodies.x[index], bodies.y[index]};
+		return (vec2){bodies.x[index], bodies.y[index]};
 	}
 
-	return (Vec2){0};
+	return (vec2){0};
 }
 
-void ph_set_body_position(phBody body, Vec2 new_pos)
+void ph_set_body_position(phBody body, vec2 new_pos)
 {
 	if (ph_is_body_valid(body)) {
 		phBodyIndex index = slots[PH_INDEX(body)].index;
@@ -384,17 +384,17 @@ void ph_set_body_radius(phBody body, float rad)
 	}
 }
 
-Vec2 ph_get_body_velocity(phBody body)
+vec2 ph_get_body_velocity(phBody body)
 {
 	if (ph_is_body_valid(body)) {
 		phBodyIndex index = slots[PH_INDEX(body)].index;
-		return (Vec2){bodies.vx[index], bodies.vy[index]};
+		return (vec2){bodies.vx[index], bodies.vy[index]};
 	}
 
-	return (Vec2){0};
+	return (vec2){0};
 }
 
-void ph_set_body_velocity(phBody body, Vec2 vel)
+void ph_set_body_velocity(phBody body, vec2 vel)
 {
 	if (ph_is_body_valid(body)) {
 		phBodyIndex index = slots[PH_INDEX(body)].index;
@@ -431,7 +431,7 @@ void ph_set_body_user_data(phBody body, phUserData data)
 }
 
 static void queue_event(phBodyIndex a, phBodyIndex b,
-			Vec2 normal, float pen, enum phEventType type)
+			vec2 normal, float pen, enum phEventType type)
 {
 	if (event_count >= MAX_EVENT_COUNT) return;
 
@@ -454,7 +454,7 @@ static void queue_event(phBodyIndex a, phBodyIndex b,
 }
 
 static void register_contact(int dense_a, int dense_b,
-			     Vec2 normal, float pen)
+			     vec2 normal, float pen)
 {
 	phBodyIndex a = bodies.rev_map[dense_a];
 	phBodyIndex b = bodies.rev_map[dense_b];
@@ -468,7 +468,7 @@ static void register_contact(int dense_a, int dense_b,
 }
 
 static bool detect_collision(int a, int b,
-			     Vec2 *normal, float *penetration)
+			     vec2 *normal, float *penetration)
 {
 	float dx = bodies.x[b] - bodies.x[a];
 	float dy = bodies.y[b] - bodies.y[a];
@@ -480,13 +480,13 @@ static bool detect_collision(int a, int b,
 	if (dist_sq >= min_dist_sq) return false;
 
 	if (dist_sq <= 0.00000001f) {
-		*normal = (Vec2){1.0f, 1.0f};
+		*normal = (vec2){1.0f, 1.0f};
 		*penetration = min_dist;
 		return true;
 	}
 
 	float dist = sqrtf(dist_sq);
-	*normal = (Vec2){dx / dist, dy / dist};
+	*normal = (vec2){dx / dist, dy / dist};
 	*penetration = min_dist - dist;
 
 	return true;
@@ -494,7 +494,7 @@ static bool detect_collision(int a, int b,
 
 static bool resolve_kinematics(int a, int b)
 {
-	Vec2 normal;
+	vec2 normal;
 	float penetration;
 
 	if (!detect_collision(a, b, &normal, &penetration)) return false;
@@ -521,7 +521,7 @@ static void detect_all_contacts(void)
 			if (!bodies.enabled[j])
 				continue;
 
-			Vec2 normal;
+			vec2 normal;
 			float penetration;
 			if (!detect_collision(i, j, &normal,
 					      &penetration)) continue;
@@ -544,7 +544,7 @@ static void detect_exits(void)
 			 update, we keep this check*/
 			if (slots[a].empty || slots[b].empty) continue;
 
-			queue_event(a, b, (Vec2){0}, 0.0f,
+			queue_event(a, b, (vec2){0}, 0.0f,
 				    PH_COLLISION_EXIT);
 		}
 	}

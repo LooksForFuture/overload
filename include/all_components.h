@@ -2,6 +2,7 @@
 #define ALL_COMPONENTS_H
 
 #define ALL_COMPONENTS(F) \
+	F(status) \
 	F(transform) \
 	F(srender) \
 	F(collider) \

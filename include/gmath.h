@@ -5,10 +5,14 @@
 
 typedef struct {
 	float x, y;
-} Vec2;
+} vec2;
 
 typedef struct {
 	float x, y, z;
-} Vec3;
+} vec3;
+
+float vec2_length(vec2);
+
+vec2 vec2_normal(vec2);
 
 #endif /* GMATH_H */

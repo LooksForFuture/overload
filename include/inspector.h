@@ -8,10 +8,10 @@
 #ifndef NO_EDITOR
 void inspector_inspect(Entity);
 
-void Vec2_inspector_widget(EntityIndex, const Vec2 *,
-			   void (*setter)(EntityIndex, Vec2));
-void Vec3_inspector_widget(EntityIndex, const Vec3 *,
-			   void (*setter)(EntityIndex, Vec3));
+void vec2_inspector_widget(EntityIndex, const vec2 *,
+			   void (*setter)(EntityIndex, vec2));
+void vec3_inspector_widget(EntityIndex, const vec3 *,
+			   void (*setter)(EntityIndex, vec3));
 void bool_inspector_widget(EntityIndex, const bool *,
 			   void (*setter)(EntityIndex, bool));
 void float_inspector_widget(EntityIndex, const float *,

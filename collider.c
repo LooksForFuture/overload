@@ -98,7 +98,7 @@ void collider_sync_physics(void)
 		transform t = transform_get(collider_data.rev_map[i]);
 		if (t.id == 0) continue;
 
-		Vec2 position = ph_get_body_position(collider_data.body[i]);
+		vec2 position = ph_get_body_position(collider_data.body[i]);
 		transform_set_position(t, position);
 	}
 
@@ -108,14 +108,14 @@ void collider_sync_physics(void)
 	}
 }
 
-static inline Vec2
+static inline vec2
 collider_velocity_impl(EntityIndex id)
 {
 	return collider_data.velocity[id];
 }
 
 static inline void
-collider_set_velocity_impl(EntityIndex id, Vec2 new_vel)
+collider_set_velocity_impl(EntityIndex id, vec2 new_vel)
 {
 	collider_data.velocity[id] = new_vel;
 	ph_set_body_velocity(collider_data.body[id], new_vel);

@@ -7,12 +7,12 @@
 typedef struct {
 	Entity a;
 	Entity b;
-	Vec2 normal;
+	vec2 normal;
 	float penetration;
 } Collision;
 
 #define COLLIDER_PUBLIC_FIELDS(field) \
-	field(collider, Vec2, velocity) \
+	field(collider, vec2, velocity) \
 	field(collider, float, radius)
 
 decl_component(collider, COLLIDER_PUBLIC_FIELDS);
