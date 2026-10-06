@@ -3,6 +3,8 @@
 
 #ifndef NO_EDITOR
 
+#include <gamedef.h>
+
 #include <SDL2/SDL.h>
 
 #include <stdbool.h>
@@ -19,13 +21,17 @@
 
 enum ED_ALIGN {ED_ALIGN_LEFT, ED_ALIGN_CENTER, ED_ALIGN_RIGHT};
 
-void editor_init(void);
+void editor_init(SDL_Window *, SDL_Renderer *);
 
 void editor_shutdown(void);
 
+void editor_set_game_texture(SDL_Texture *);
+
+void editor_render_game(void);
+
 int editor_strlen(const char *);
 
-SDL_Window *editor_get_window(void);
+/*SDL_Window *editor_get_window(void);*/
 
 void editor_begin_poll(void);
 
@@ -38,6 +44,8 @@ void editor_render(void);
 bool editor_begin(const char *, SDL_Rect *);
 
 void editor_end(void);
+
+bool editor_window_has_focus(void);
 
 enum ed_tree_type {ED_TREE_NODE, ED_TREE_TAB};
 enum ed_collapse_states {ED_MINIMIZED, ED_MAXIMIZED};

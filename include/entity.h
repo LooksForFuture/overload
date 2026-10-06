@@ -51,4 +51,8 @@ void component_removed_from_entity(Entity, int);
 */
 const int *get_entity_components(Entity, int *);
 
+Entity get_root_entity(void);
+
+const char *get_entity_name(Entity);
+
 #endif

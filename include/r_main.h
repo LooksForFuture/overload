@@ -45,6 +45,8 @@ void r_shutdown(void);
 
 SDL_Window *r_get_window(void);
 
+SDL_Renderer *r_get_renderer(void);
+
 void r_handle_event(SDL_Event *e);
 
 /* must be called when the window changes size */

@@ -30,8 +30,8 @@ void r_init(void)
 		SDL_WINDOWPOS_UNDEFINED,
 		SDL_WINDOWPOS_UNDEFINED,
 		window_width, window_height,
-		SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE
-		);
+		SDL_WINDOW_SHOWN|SDL_WINDOW_RESIZABLE|
+		SDL_WINDOW_ALLOW_HIGHDPI);
 	if (!window) {
 		fprintf(stderr, "failed to create window\n");
 		exit(1);
@@ -44,8 +44,13 @@ void r_init(void)
 		exit(1);
 	}
 	SDL_RenderSetVSync(renderer, 1);
+	SDL_ShowWindow(window);
+	SDL_RaiseWindow(window);
+	SDL_PumpEvents();
 
+	viewport = (viewport_t){0, 0, 1, 1, 100};
 	r_set_viewport((viewport_t){0, 0, 1, 1, 100});
+	r_update_window();
 }
 
 void r_shutdown(void)
@@ -60,6 +65,11 @@ SDL_Window *r_get_window(void)
 	return window;
 }
 
+SDL_Renderer *r_get_renderer(void)
+{
+	return renderer;
+}
+
 void r_handle_event(SDL_Event *e)
 {
 	switch (e->type) {
@@ -68,6 +78,7 @@ void r_handle_event(SDL_Event *e)
 		case SDL_WINDOWEVENT_SIZE_CHANGED:
 			r_update_window();
 			break;
+	default:
 		break;
 	}
 }
@@ -77,8 +88,13 @@ void r_update_window(void)
 	int width, height;
 	float w, h;
 	SDL_GetWindowSize(window, &width, &height);
+	#ifndef NO_EDITOR
+	window_width = (float)EDITOR_GAME_WIDTH;
+	window_height = (float)EDITOR_GAME_HEIGHT;
+	#else
 	window_width = (float)width;
 	window_height = (float)height;
+	#endif
 	if (window_width/window_height >= ASPECT_RATIO) {
 		start_y = 0.0f;
 		h = window_height;

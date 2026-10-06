@@ -18,6 +18,7 @@ typedef struct {
 	bool pending;
 	int components[COMPONENT_COUNT];
 	int component_count;
+	char name[32];
 } EntityDesc;
 static EntityDesc entities[MAX_ENTITY_COUNT];
 static EntityIndex next_entity = 1;
@@ -30,6 +31,8 @@ static struct {
 
 static component_interface *interfaces = NULL;
 
+static Entity root_entity = 0;
+
 void init_entities(void)
 {
 	for (int i = 0; i < MAX_ENTITY_COUNT - 1; i++) {
@@ -38,7 +41,8 @@ void init_entities(void)
 			false,
 			false,
 			{0},
-			0
+			0,
+			"entity"
 		};
 	}
 	entities[MAX_ENTITY_COUNT-1] = (EntityDesc){
@@ -46,7 +50,8 @@ void init_entities(void)
 		false,
 		false,
 		{0},
-		0
+		0,
+		"entity"
 	};
 
 	destroy_pending.items = NULL;
@@ -54,6 +59,8 @@ void init_entities(void)
 	destroy_pending.capacity = 0;
 
 	interfaces = get_component_interfaces();
+
+	root_entity = create_entity();
 }
 
 void shutdown_entities(void)
@@ -82,7 +89,8 @@ Entity create_entity(void)
 		true,
 		false,
 		{0},
-		0
+		0,
+		{0}
 	};
 	*entity = new_entity;
 
@@ -95,6 +103,7 @@ bool is_entity_valid(Entity ent)
 	if (ENTITY_INDEX(ent) >= MAX_ENTITY_COUNT) return false;
 	return entities[ENTITY_INDEX(ent)].id == ent;
 }
+
 
 void component_added_to_entity(Entity ent, int component_id)
 {
@@ -192,4 +201,20 @@ const int *get_entity_components(Entity ent, int *count)
 
 	if (count != NULL) *count = entity->component_count;
 	return &entity->components[0];
+}
+
+Entity get_root_entity(void)
+{
+	return root_entity;
+}
+
+
+const char *get_entity_name(Entity ent)
+{
+	EntityDesc *entity;
+	if (ENTITY_INDEX(ent) >= MAX_ENTITY_COUNT) return 0;
+	entity = &entities[ENTITY_INDEX(ent)];
+	if (entity->id != ent || entity->pending) return 0;
+
+	return entity->name;
 }

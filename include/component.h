@@ -182,10 +182,10 @@
 			name##_data.rev_map[i] = 0; \
 		} \
 		name##_data.count = 0; \
-		name##_init_private(); \
 		name##_data.rem_pending.items = NULL; \
 		name##_data.rem_pending.count = 0; \
 		name##_data.rem_pending.capacity = 0; \
+		name##_init_private(); \
 	} \
 	static inline void name##_shutdown_private(void); \
 	void name##_shutdown(void) { \

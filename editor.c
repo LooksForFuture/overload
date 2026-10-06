@@ -25,48 +25,17 @@
 #define WINDOW_WIDTH 900
 #define WINDOW_HEIGHT 600
 
-SDL_Window *win;
-SDL_Renderer *renderer;
-
 struct nk_context *ctx;
 struct nk_colorf bg;
 
-void editor_init(void)
+static SDL_Renderer *renderer;
+
+static struct nk_image game_image;
+
+void editor_init(SDL_Window *win, SDL_Renderer *ren)
 {
 	float font_scale = 1;
-
-	win = SDL_CreateWindow("sdl_renderer",
-			       SDL_WINDOWPOS_CENTERED,
-			       SDL_WINDOWPOS_CENTERED,
-			       WINDOW_WIDTH, WINDOW_HEIGHT,
-			       SDL_WINDOW_SHOWN|SDL_WINDOW_ALLOW_HIGHDPI|
-			       SDL_WINDOW_RESIZABLE);
-	if (!win) {
-		fprintf(stderr, "failed to create editor window: %s\n",
-			SDL_GetError());
-		exit(1);
-	}
-
-	renderer = SDL_CreateRenderer(win, -1,
-		SDL_RENDERER_ACCELERATED);
-	if (!renderer) {
-		fprintf(stderr, "failed to create editor renderer: %s\n",
-			SDL_GetError());
-		exit(1);
-	}
-
-	{
-		int render_w, render_h;
-		int window_w, window_h;
-		float scale_x, scale_y;
-		SDL_GetRendererOutputSize(renderer, &render_w, &render_h);
-		SDL_GetWindowSize(win, &window_w, &window_h);
-		scale_x = (float)(render_w) / (float)(window_w);
-		scale_y = (float)(render_h) / (float)(window_h);
-		SDL_RenderSetScale(renderer, scale_x, scale_y);
-		font_scale = scale_y;
-	}
-
+	renderer = ren;
 	ctx = nk_sdl_init(win, renderer);
 	{
 		struct nk_font_atlas *atlas;
@@ -87,8 +56,26 @@ void editor_init(void)
 void editor_shutdown(void)
 {
 	nk_sdl_shutdown();
-	SDL_DestroyRenderer(renderer);
-	SDL_DestroyWindow(win);
+}
+
+void editor_set_game_texture(SDL_Texture *game_texture)
+{
+	game_image = nk_image_ptr(game_texture);
+}
+
+void editor_render_game(void)
+{
+	struct nk_vec2 avail = nk_window_get_content_region_size(ctx);
+	float aspect = (float)EDITOR_GAME_WIDTH / (float)EDITOR_GAME_HEIGHT;
+	float width = avail.x;
+	float height = width / aspect;
+
+	if (height > avail.y) {
+		height = avail.y;
+		width = height * aspect;
+	}
+	nk_layout_row_static(ctx, height, width, 1);
+	nk_image(ctx, game_image);
 }
 
 int editor_strlen(const char *str)
@@ -99,9 +86,9 @@ int editor_strlen(const char *str)
     return siz;
 }
 
-SDL_Window *editor_get_window(void) {
+/*SDL_Window *editor_get_window(void) {
 	return win;
-}
+	}*/
 
 void editor_begin_poll(void)
 {
@@ -125,7 +112,6 @@ void editor_render(void)
 			       bg.b * 255, bg.a * 255);
 	SDL_RenderClear(renderer);
 	nk_sdl_render(NK_ANTI_ALIASING_ON);
-	SDL_RenderPresent(renderer);
 }
 
 bool editor_begin(const char *title, SDL_Rect *rect)
@@ -139,6 +125,11 @@ bool editor_begin(const char *title, SDL_Rect *rect)
 void editor_end()
 {
 	nk_end(ctx);
+}
+
+bool editor_window_has_focus(void)
+{
+	return nk_window_has_focus(ctx);
 }
 
 bool editor_tree_push_hashed(enum ed_tree_type type,

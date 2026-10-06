@@ -2,8 +2,7 @@
 #include "nob.h"
 
 #define CC "cc"
-#define CFLAGS "-std=c17", "-g", "-fsanitize=address,undefined", \
-		"-flto=auto"
+#define CFLAGS "-std=c17", "-g", "-fsanitize=address,undefined"
 #define IFLAGS "-Iinclude/"
 #define LFLAGS "-lm", "-lSDL2"
 #define WARNINGS "-Wall", "-Wpedantic", "-Wextra", "-Wshadow"

@@ -30,6 +30,13 @@
 
 static InputProfileStruct game_input;
 
+#ifndef NO_EDITOR
+static SDL_Window *game_window = NULL;
+static SDL_Renderer *game_renderer = NULL;
+#endif
+
+static SDL_Texture *game_texture = NULL;
+
 void cleanup(void)
 {
 
@@ -41,6 +48,7 @@ void cleanup(void)
 	kb_input_shutdown();
 	ph_shutdown();
 	shutdown_entities();
+	SDL_DestroyTexture(game_texture);
 	r_shutdown();
 	glut_shutdown();
 }
@@ -54,6 +62,10 @@ int main(void)
 		(InputMapper){"kb & mouse", kb_input_update},
 	};
 
+#ifndef NO_EDITOR
+	bool game_focused = false;
+#endif
+
 	atexit(cleanup);
 
 	glut_init();
@@ -64,10 +76,23 @@ int main(void)
 	init_all_components();
 
 	#ifndef NO_EDITOR
-	editor_init();
+	game_window = r_get_window();
+	game_renderer = r_get_renderer();
+	editor_init(game_window, game_renderer);
 	#endif
 
 	start_all_components();
+
+	#ifndef NO_EDITOR
+	game_texture = SDL_CreateTexture(
+		game_renderer,
+		SDL_PIXELFORMAT_RGBA8888,
+		SDL_TEXTUREACCESS_TARGET,
+		EDITOR_GAME_WIDTH,
+		EDITOR_GAME_HEIGHT);
+	SDL_SetTextureBlendMode(game_texture, SDL_BLENDMODE_BLEND);
+	editor_set_game_texture(game_texture);
+	#endif
 
 	/* setup the player */
 	{
@@ -112,55 +137,41 @@ int main(void)
 
 		/* event polling */
 		SDL_Event e;
+		#ifndef NO_EDITOR
 		editor_begin_poll();
+		#endif
 		game_input.previous = game_input.current;
 		while (SDL_PollEvent(&e)) {
-			SDL_Window *target_window = NULL;
 			switch (e.type) {
 			case SDL_QUIT:
 				quit = true;
 				break;
-			case SDL_MOUSEMOTION:
-			case SDL_MOUSEBUTTONDOWN:
-			case SDL_MOUSEBUTTONUP:
-			case SDL_MOUSEWHEEL:
-				target_window = SDL_GetWindowFromID(
-					e.button.windowID
-					);
-				break;
-			case SDL_KEYDOWN:
-			case SDL_KEYUP:
-				target_window = SDL_GetWindowFromID(
-					e.window.windowID
-					);
-				break;
 			case SDL_WINDOWEVENT:
-				target_window = SDL_GetWindowFromID(
-					e.window.windowID
-					);
 				switch (e.window.event) {
 				case SDL_WINDOWEVENT_CLOSE:
 					quit = true;
 					break;
 				}
+				r_handle_event(&e);
 				break;
-			case SDL_TEXTINPUT:
-				target_window = SDL_GetKeyboardFocus();
+			default:
 				break;
 			}
 
-			if (target_window == r_get_window()) {
-				r_handle_event(&e);
-				input_mappers[0].update(&e,
-					&game_input.current);
-			}
 #ifndef NO_EDITOR
-			else if (target_window == editor_get_window()) {
-				editor_handle_event(&e);
+			editor_handle_event(&e);
+			if (game_focused) {
+				input_mappers[0].update(
+					&e, &game_input.current);
 			}
+#else
+			input_mappers[0].update(
+				&e, &game_input.current);
 #endif
 		}
+		#ifndef NO_EDITOR
 		editor_end_poll();
+		#endif
 
 		/* update player input */
 		{
@@ -207,6 +218,11 @@ int main(void)
 		flush_entities();
 		flush_all_components();
 
+		/* rendering */
+		#ifndef NO_EDITOR
+		SDL_SetRenderTarget(game_renderer, game_texture);
+		#endif
+
 		r_set_draw_color(0, 0, 0, 0);
 		r_clear();
 
@@ -223,14 +239,35 @@ int main(void)
 		}
 
 #ifndef NO_EDITOR /* the editor */
+		SDL_SetRenderTarget(game_renderer, NULL);
+		{
+			int width, height;
+			SDL_Rect coords;
+			SDL_GetWindowSize(game_window, &width, &height);
+			coords.x = 0;
+			coords.y = 0;
+			coords.w = width;
+			coords.h = height;
+			SDL_RenderSetViewport(game_renderer, &coords);
+		}
+
+		if (editor_begin("Game",
+				 &(SDL_Rect){300, 50, 900, 600})) {
+			game_focused = editor_window_has_focus();
+			editor_render_game();
+			editor_end();
+		}
+		
 		inspector_inspect(player);
 		if (editor_begin("Bench", &(SDL_Rect){30, 280,
 					250, 250})) {
 			char buf[32];
-			editor_layout_row_dynamic(0, 1);
-			snprintf(buf, sizeof(buf), "frame time: %f", delta_time);
+			editor_layout_row_dynamic(EDITOR_GAME_HEIGHT, 1);
+			snprintf(buf, sizeof(buf), "frame time: %f",
+				 delta_time);
 			editor_label(buf, ED_ALIGN_CENTER);
-		} editor_end();
+			editor_end();
+		}
 		editor_render();
 #endif /* NO_EDITOR */
 

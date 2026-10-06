@@ -6,7 +6,11 @@ static decl_component_storage(transform,
 			      TRANSFORM_PUBLIC_FIELDS,
 			      TRANSFORM_PUBLIC_FIELDS)
 
-static inline void transform_init_private(void) {}
+static inline void transform_init_private(void)
+{
+	Entity root_entity = get_root_entity();
+	transform_add(root_entity);
+}
 static inline void transform_shutdown_private(void) {}
 
 void transform_start(void) {}
