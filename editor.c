@@ -63,7 +63,7 @@ void editor_init(SDL_Window *win, SDL_Renderer *ren)
 		nk_style_set_font(ctx, &font->handle);
 	}
 
-	bg.r = 0.10f, bg.g = 0.18f, bg.b = 0.24f, bg.a = 1.0f;
+	bg.r = 0.20f, bg.g = 0.36f, bg.b = 0.48f, bg.a = 1.0f;
 }
 
 void editor_shutdown(void)

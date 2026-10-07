@@ -8,6 +8,9 @@
 #ifndef NO_EDITOR
 void inspector_inspect(Entity);
 
+void Entity_inspector_widget(EntityIndex index, const Entity *e,
+			     void (*setter)(EntityIndex, Entity));
+
 void vec2_inspector_widget(EntityIndex, const vec2 *,
 			   void (*setter)(EntityIndex, vec2));
 void vec3_inspector_widget(EntityIndex, const vec3 *,

@@ -24,7 +24,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define CAM_DEAD_ZONE 2.0f
+#define CAM_DEAD_ZONE 1.0f
 
 #define return_defer(val) do { result = (val); goto defer; } while (0)
 
@@ -113,7 +113,7 @@ int main(void)
 		transform_set_scale(t, (vec2){1, 1});
 		srender_set_color(s, (vec3){0, 255, 0});
 		collider_set_velocity(c, (vec2){0, 0});
-		status_set_speed(st, 2.0f);
+		status_set_speed(st, 10.0f);
 	}
 
 	/* setup the camera */
@@ -125,7 +125,7 @@ int main(void)
 	}
 
 	game_input = (InputProfileStruct){0};
-	float current_time, previous_time, fixed_dt = 1.0f / 60.0f;
+	float current_time, previous_time, fixed_dt = 1.0f / 120.0f;
 	float tick = 0.0f; //time passed since last fixed update
 	current_time = SDL_GetTicks() / 1000.0f;
 	previous_time = current_time;
@@ -264,6 +264,9 @@ int main(void)
 
 			/* rendering the sprites */
 			srender_draw_all(cam_pos);
+
+			/* rendering the health bars */
+			status_draw(cam_pos);
 		}
 
 #ifndef NO_EDITOR /* the editor */
@@ -283,8 +286,7 @@ int main(void)
 				 &(SDL_Rect){300, 50, 900, 600})) {
 			game_focused = editor_window_has_focus();
 			editor_render_game();
-			editor_end();
-		}
+		} editor_end();
 		
 		inspector_inspect(player);
 		if (editor_begin("Bench", &(SDL_Rect){30, 280,
@@ -294,8 +296,7 @@ int main(void)
 			snprintf(buf, sizeof(buf), "frame time: %f",
 				 delta_time);
 			editor_label(buf, ED_ALIGN_CENTER);
-			editor_end();
-		}
+		} editor_end();
 		editor_render();
 #endif /* NO_EDITOR */
 

@@ -31,8 +31,15 @@ void inspector_inspect(Entity entity)
 {
 	if (editor_begin("Inspector", &(SDL_Rect){30, 30, 250, 250})) {
 		inspect_entity(entity);
-		editor_end();
-	}
+	} editor_end();
+}
+
+void Entity_inspector_widget(EntityIndex index, const Entity *e,
+			     void (*setter)(EntityIndex, Entity))
+{
+	(void)index;
+	(void)e;
+	(void)setter;
 }
 
 void vec2_inspector_widget(EntityIndex index, const vec2 *v,
