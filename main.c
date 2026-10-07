@@ -190,8 +190,10 @@ int main(void)
 
 			ph_update(fixed_dt, 5);
 			collider_sync_physics();
+		}
 
-			/* update the camera */
+		/* update the camera */
+		{
 			transform c_t = transform_get(camera);
 			transform p_t = transform_get(player);
 
@@ -207,7 +209,7 @@ int main(void)
 				float excess = distance - CAM_DEAD_ZONE;
 				float smoothing = 8.0f;
 				float amount = excess * smoothing *
-					fixed_dt;
+					delta_time;
 				if (amount > excess) amount = excess;
 				c_pos.x += dir.x * amount;
 				c_pos.y += dir.y * amount;
@@ -233,9 +235,35 @@ int main(void)
 		r_set_viewport((viewport_t){0, 0, 1, 1,
 				GAME_VIEW_HEIGHT});
 		{
+			SDL_FRect coords;
 			transform t = transform_get(camera);
-			vec2 pos = transform_position(t);
-			srender_draw_all(pos);
+			vec2 cam_pos = transform_position(t);
+
+			/* rendering the parallax */
+			r_set_draw_color(105, 52, 98, 255);
+			float integral = 0.0f;
+			for (int pos_y = -1; pos_y < GAME_VIEW_HEIGHT+1;
+			     pos_y++) {
+				coords.x = 0.0f;
+				coords.y = pos_y + modff(cam_pos.y,
+							 &integral);
+				coords.w = GAME_VIEW_WIDTH;
+				coords.h = 0.05f;
+				r_fill_rect(&coords);
+			}
+
+			for (int pos_x = -1; pos_x < GAME_VIEW_WIDTH+1;
+			     pos_x++) {
+				coords.x = pos_x - modff(cam_pos.x,
+							 &integral);
+				coords.y = 0.0f;
+				coords.w = 0.05f;
+				coords.h = GAME_VIEW_HEIGHT;
+				r_fill_rect(&coords);
+			}
+
+			/* rendering the sprites */
+			srender_draw_all(cam_pos);
 		}
 
 #ifndef NO_EDITOR /* the editor */
@@ -262,7 +290,7 @@ int main(void)
 		if (editor_begin("Bench", &(SDL_Rect){30, 280,
 					250, 250})) {
 			char buf[32];
-			editor_layout_row_dynamic(EDITOR_GAME_HEIGHT, 1);
+			editor_layout_row_dynamic(0, 1);
 			snprintf(buf, sizeof(buf), "frame time: %f",
 				 delta_time);
 			editor_label(buf, ED_ALIGN_CENTER);

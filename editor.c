@@ -36,6 +36,19 @@ void editor_init(SDL_Window *win, SDL_Renderer *ren)
 {
 	float font_scale = 1;
 	renderer = ren;
+
+	{
+		int render_w, render_h;
+		int window_w, window_h;
+		float scale_x, scale_y;
+		SDL_GetRendererOutputSize(renderer, &render_w, &render_h);
+		SDL_GetWindowSize(win, &window_w, &window_h);
+		scale_x = (float)(render_w) / (float)(window_w);
+		scale_y = (float)(render_h) / (float)(window_h);
+		SDL_RenderSetScale(renderer, scale_x, scale_y);
+		font_scale = scale_y;
+	}
+
 	ctx = nk_sdl_init(win, renderer);
 	{
 		struct nk_font_atlas *atlas;

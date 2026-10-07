@@ -55,6 +55,9 @@ void r_update_window(void);
 /* set viewport */
 void r_set_viewport(viewport_t);
 
+/* load a texture(image) from a file */
+SDL_Texture *r_load_texture(const char *);
+
 /* set the rendering color */
 void r_set_draw_color(Uint8, Uint8, Uint8, Uint8);
 
@@ -65,8 +68,5 @@ void r_fill_rect(SDL_FRect *coords);
 
 /* presents the image to the window */
 void r_present(void);
-
-/* load a texture(image) from a file */
-int r_load_texture(void);
 
 #endif /* R_MAIN_H */
