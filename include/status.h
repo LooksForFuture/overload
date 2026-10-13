@@ -2,6 +2,7 @@
 #define STATUS_H
 
 #include <component.h>
+#include <gmath.h>
 #include <stdbool.h>
 
 #define STATUS_PUBLIC_FIELDS(field) \

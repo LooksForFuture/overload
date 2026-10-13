@@ -106,6 +106,16 @@ void int_inspector_widget(EntityIndex index, const int *i,
 	}
 }
 
+void GameTexture_inspector_widget(EntityIndex index,
+				  const GameTexture *gt,
+				  void (*setter)(EntityIndex,
+						 GameTexture))
+{
+	(void)index;
+	(void)gt;
+	(void)setter;
+}
+
 #else
 
 void editor_dummy() {}

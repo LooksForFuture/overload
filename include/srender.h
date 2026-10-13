@@ -3,9 +3,10 @@
 
 #include <component.h>
 #include <gmath.h>
+#include <r_main.h>
 
 #define SRENDER_PUBLIC_FIELDS(field) \
-	field(srender, int, sprite) \
+	field(srender, GameTexture, sprite) \
 	field(srender, vec3, color)
 
 decl_component(srender, SRENDER_PUBLIC_FIELDS);

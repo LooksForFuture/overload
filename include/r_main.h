@@ -26,6 +26,8 @@
 #include <SDL2/SDL.h>
 #include <stdbool.h>
 
+typedef SDL_Texture *GameTexture;
+
 /*
   viewport
   The viewport x, y, w, and h attributes are defined based on percentages
@@ -56,7 +58,7 @@ void r_update_window(void);
 void r_set_viewport(viewport_t);
 
 /* load a texture(image) from a file */
-SDL_Texture *r_load_texture(const char *);
+GameTexture r_load_texture(const char *);
 
 /* set the rendering color */
 void r_set_draw_color(Uint8, Uint8, Uint8, Uint8);
@@ -65,6 +67,10 @@ void r_set_draw_color(Uint8, Uint8, Uint8, Uint8);
 void r_clear(void);
 
 void r_fill_rect(SDL_FRect *coords);
+
+void r_render_texture(GameTexture, SDL_FRect *);
+
+void r_render_texture_x(GameTexture, SDL_FRect *, float);
 
 /* presents the image to the window */
 void r_present(void);

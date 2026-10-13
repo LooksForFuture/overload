@@ -28,14 +28,14 @@ static inline void srender_rem_private(Entity ent, EntityIndex index)
 	(void)index;
 }
 
-static inline int srender_sprite_impl(EntityIndex id)
+static inline GameTexture srender_sprite_impl(EntityIndex id)
 {
 	return srender_data.sprite[id];
 }
 
-static inline void srender_set_sprite_impl(EntityIndex id, int new_sprite)
+static inline void srender_set_sprite_impl(EntityIndex id, GameTexture gt)
 {
-	srender_data.sprite[id] = new_sprite;
+	srender_data.sprite[id] = gt;
 }
 
 static inline vec3 srender_color_impl(EntityIndex id)
@@ -52,17 +52,19 @@ void srender_draw_all(vec2 camera)
 {
 	for (int i = 1; i <= srender_data.count; i++) {
 		transform t;
-		vec3 color;
+		/* vec3 color; */
 		vec2 p, s;
+		GameTexture sprite;
 
 		t = transform_get(srender_data.rev_map[i]);
 		if (t.id == 0) continue;
 
-		color = srender_data.color[i];
+		/* color = srender_data.color[i]; */
+		sprite = srender_data.sprite[i];
 		p = transform_position(t);
 		s = transform_scale(t);
-		r_set_draw_color(color.x, color.y ,color.z, 255);
-		r_fill_rect(&(SDL_FRect){
+		/* r_set_draw_color(color.x, color.y ,color.z, 255); */
+		r_render_texture(sprite, &(SDL_FRect){
 				p.x + GAME_VIEW_WIDTH / 2 -
 				s.x / 2 - camera.x,
 				-p.y + GAME_VIEW_HEIGHT / 2 -

@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <gmath.h>
 #include <entity.h>
+#include <r_main.h>
 
 #ifndef NO_EDITOR
 void inspector_inspect(Entity);
@@ -21,6 +22,10 @@ void float_inspector_widget(EntityIndex, const float *,
 			    void (*setter)(EntityIndex, float));
 void int_inspector_widget(EntityIndex, const int *,
 			    void (*setter)(EntityIndex, int));
+
+void GameTexture_inspector_widget(EntityIndex, const GameTexture *,
+				  void (*setter)(EntityIndex,
+						 GameTexture));
 #endif
 
 #endif /* INSPECTOR_H */

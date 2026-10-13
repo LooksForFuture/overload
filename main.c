@@ -33,14 +33,16 @@ static InputProfileStruct game_input;
 #ifndef NO_EDITOR
 static SDL_Window *game_window = NULL;
 static SDL_Renderer *game_renderer = NULL;
+static SDL_Texture *game_texture = NULL;
 #endif
 
-static SDL_Texture *game_texture = NULL;
+static GameTexture player_texture = NULL;
 
 void cleanup(void)
 {
 
 	#ifndef NO_EDITOR
+	SDL_DestroyTexture(game_texture);
 	editor_shutdown();
 	#endif
 
@@ -48,7 +50,6 @@ void cleanup(void)
 	kb_input_shutdown();
 	ph_shutdown();
 	shutdown_entities();
-	SDL_DestroyTexture(game_texture);
 	r_shutdown();
 	glut_shutdown();
 }
@@ -94,6 +95,8 @@ int main(void)
 	editor_set_game_texture(game_texture);
 	#endif
 
+	player_texture = r_load_texture("assets/player.png");
+
 	/* setup the player */
 	{
 		transform t;
@@ -111,7 +114,8 @@ int main(void)
 		st = status_add(player);
 		transform_set_position(t, (vec2){0, 0});
 		transform_set_scale(t, (vec2){1, 1});
-		srender_set_color(s, (vec3){0, 255, 0});
+		srender_set_sprite(s, player_texture);
+		/* srender_set_color(s, (vec3){0, 255, 0}); */
 		collider_set_velocity(c, (vec2){0, 0});
 		status_set_speed(st, 10.0f);
 	}
@@ -125,7 +129,7 @@ int main(void)
 	}
 
 	game_input = (InputProfileStruct){0};
-	float current_time, previous_time, fixed_dt = 1.0f / 120.0f;
+	float current_time, previous_time, fixed_dt = 1.0f / 60.0f;
 	float tick = 0.0f; //time passed since last fixed update
 	current_time = SDL_GetTicks() / 1000.0f;
 	previous_time = current_time;
@@ -190,30 +194,34 @@ int main(void)
 
 			ph_update(fixed_dt, 5);
 			collider_sync_physics();
-		}
 
-		/* update the camera */
-		{
-			transform c_t = transform_get(camera);
-			transform p_t = transform_get(player);
+			/* update the camera */
+			{
+				transform c_t = transform_get(camera);
+				transform p_t = transform_get(player);
 
-			vec2 p_pos = transform_position(p_t);
-			vec2 c_pos = transform_position(c_t);
+				vec2 p_pos = transform_position(p_t);
+				vec2 c_pos = transform_position(c_t);
 
-			vec2 to_player = (vec2){p_pos.x - c_pos.x,
-				p_pos.y - c_pos.y};
-			float distance = vec2_length(to_player);
+				vec2 to_player = (vec2){
+					p_pos.x - c_pos.x,
+					p_pos.y - c_pos.y
+				};
+				float distance = vec2_length(to_player);
 
-			if (distance >= CAM_DEAD_ZONE) {
-				vec2 dir = vec2_normal(to_player);
-				float excess = distance - CAM_DEAD_ZONE;
-				float smoothing = 8.0f;
-				float amount = excess * smoothing *
-					delta_time;
-				if (amount > excess) amount = excess;
-				c_pos.x += dir.x * amount;
-				c_pos.y += dir.y * amount;
-				transform_set_position(c_t, c_pos);
+				if (distance >= CAM_DEAD_ZONE) {
+					vec2 dir = vec2_normal(to_player);
+					float excess = distance - CAM_DEAD_ZONE;
+					float smoothing = 8.0f;
+					float amount = excess *
+						smoothing * fixed_dt;
+					if (amount > excess)
+						amount = excess;
+					c_pos.x += dir.x * amount;
+					c_pos.y += dir.y * amount;
+					transform_set_position(
+						c_t, c_pos);
+				}
 			}
 		}
 

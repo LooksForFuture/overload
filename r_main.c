@@ -2,9 +2,12 @@
 #include <gamedef.h>
 
 #include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+#define MAX_TEXTURE_COUNT 32
 
 static SDL_Window *window = NULL;
 static SDL_Renderer *renderer = NULL;
@@ -18,10 +21,21 @@ static SDL_Rect render_area;
 static viewport_t viewport;
 static float render_unit;
 
+static SDL_Texture *textures[MAX_TEXTURE_COUNT];
+static int texture_count = 0;
+
 void r_init(void)
 {
+	int img_flags = IMG_INIT_PNG;
+
 	if (SDL_Init(SDL_INIT_VIDEO) < 0) {
 		fprintf(stderr, "failed to initialize sdl\n");
+		exit(1);
+	}
+
+	if (!(IMG_Init(img_flags) & img_flags)) {
+		fprintf(stderr, "failed tp initialize sdl image\n"
+			"error: %s\n", IMG_GetError());
 		exit(1);
 	}
 
@@ -57,6 +71,7 @@ void r_shutdown(void)
 {
 	SDL_DestroyRenderer(renderer);
 	SDL_DestroyWindow(window);
+	IMG_Quit();
 	SDL_Quit();
 }
 
@@ -128,6 +143,19 @@ void r_set_viewport(viewport_t view)
 	SDL_RenderSetViewport(renderer, &coords);
 }
 
+SDL_Texture *r_load_texture(const char *path)
+{
+	SDL_Texture *tex = IMG_LoadTexture(renderer, path);
+	if (tex != NULL) {
+		textures[texture_count++] = tex;
+	} else {
+		fprintf(stderr, "failed to load texture %s\n"
+			"error: %s\n", path, IMG_GetError());
+	}
+
+	return tex;
+}
+
 void r_set_draw_color(Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	SDL_SetRenderDrawColor(renderer, r, g, b, a);
@@ -148,6 +176,29 @@ void r_fill_rect(SDL_FRect *coords)
 	dest.h = coords->h * render_unit;
 
 	SDL_RenderFillRectF(renderer, &dest);
+}
+
+void r_render_texture(GameTexture gt, SDL_FRect *coords)
+{
+	SDL_FRect dest;
+
+	dest.x = coords->x * render_unit;
+	dest.y = coords->y * render_unit;
+	dest.w = coords->w * render_unit;
+	dest.h = coords->h * render_unit;
+	SDL_RenderCopyF(renderer, gt, NULL, &dest);
+}
+
+void r_render_texture_x(GameTexture gt, SDL_FRect *coords, float angle)
+{
+	SDL_FRect dest;
+
+	dest.x = coords->x * render_unit;
+	dest.y = coords->y * render_unit;
+	dest.w = coords->w * render_unit;
+	dest.h = coords->h * render_unit;
+	SDL_RenderCopyExF(renderer, gt, NULL, &dest, angle, NULL,
+			  SDL_FLIP_NONE);
 }
 
 void r_present(void)
