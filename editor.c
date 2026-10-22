@@ -31,6 +31,8 @@ struct nk_colorf bg;
 static SDL_Renderer *renderer;
 
 static struct nk_image game_image;
+static struct nk_rect game_rect;
+static bool game_rect_valid;
 
 void editor_init(SDL_Window *win, SDL_Renderer *ren)
 {
@@ -88,7 +90,29 @@ void editor_render_game(void)
 		width = height * aspect;
 	}
 	nk_layout_row_static(ctx, height, width, 1);
+	game_rect = nk_widget_bounds(ctx);
 	nk_image(ctx, game_image);
+
+	game_rect_valid = width > 0.0f && height > 0.0f;
+}
+
+bool editor_mouse_to_game(vec2 *out)
+{
+	if (!game_rect_valid || !out) return false;
+
+	float mx = ctx->input.mouse.pos.x;
+	float my = ctx->input.mouse.pos.y;
+
+	float x = mx - game_rect.x;
+	float y = my - game_rect.y;
+
+	if (x < 0.0f || x >= game_rect.w ||
+	    y < 0.0f || y >= game_rect.h) return false;
+
+	out->x = x * (float)GAME_VIEW_WIDTH / game_rect.w;
+	out->y = y * (float)GAME_VIEW_HEIGHT / game_rect.h;
+
+	return true;
 }
 
 int editor_strlen(const char *str)

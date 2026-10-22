@@ -95,7 +95,7 @@ void status_draw(vec2 camera)
 				s.x / 2 - camera.x + (s.x * 0.25f)/2,
 				-p.y + GAME_VIEW_HEIGHT / 2 +
 				camera.y + 0.75f,
-				(s.x * 0.75f) * h/max_h, s.y * 0.2f
+				(s.x * 0.75f) * h/max_h, s.y * 0.15f
 			});
 	}
 }

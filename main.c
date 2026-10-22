@@ -177,17 +177,22 @@ int main(void)
 		editor_end_poll();
 		#endif
 
-		#ifndef NO_EDITOR
-		/* Skip editor aiming for this first implementation. */
-		#else
+		/* mouse aiming */
 		{
 			int mouse_x, mouse_y;
 			vec2 mouse_game;
+			bool have_mouse;
 
 			SDL_GetMouseState(&mouse_x, &mouse_y);
 
-			if (r_screen_to_game(mouse_x, mouse_y,
-					     &mouse_game)) {
+			#ifndef NO_EDITOR
+			have_mouse = editor_mouse_to_game(&mouse_game);
+			#else
+			have_mouse = r_screen_to_game(
+				mouse_x, mouse_y, &mouse_game);
+			#endif
+
+			if (have_mouse) {
 				transform p_t = transform_get(player);
 				transform c_t = transform_get(camera);
 
@@ -212,7 +217,6 @@ int main(void)
 				}
 			}
 		}
-		#endif
 
 		/* update player input */
 		{

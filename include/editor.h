@@ -7,6 +7,8 @@
 
 #include <SDL2/SDL.h>
 
+#include <gmath.h>
+
 #include <stdbool.h>
 
 #define ED_MAC_STRINGIFY(x) #x
@@ -28,6 +30,8 @@ void editor_shutdown(void);
 void editor_set_game_texture(SDL_Texture *);
 
 void editor_render_game(void);
+
+bool editor_mouse_to_game(vec2 *out);
 
 int editor_strlen(const char *);
 
