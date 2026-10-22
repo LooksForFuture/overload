@@ -24,6 +24,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#define PI 3.14159265358979323846f
 #define CAM_DEAD_ZONE 1.0f
 
 #define return_defer(val) do { result = (val); goto defer; } while (0)
@@ -102,18 +103,17 @@ int main(void)
 		transform t;
 		srender s;
 		collider c;
-		intent i;
-		actuator ac;
 		status st;
 		player = create_entity();
 		t = transform_add(player);
 		s = srender_add(player);
 		c = collider_add(player);
-		i = intent_add(player);(void)i;
-		ac = actuator_add(player);(void)ac;
+		intent_add(player);
+		actuator_add(player);
 		st = status_add(player);
 		transform_set_position(t, (vec2){0, 0});
 		transform_set_scale(t, (vec2){1, 1});
+		transform_set_rotation(t, 90.0f);
 		srender_set_sprite(s, player_texture);
 		/* srender_set_color(s, (vec3){0, 255, 0}); */
 		collider_set_velocity(c, (vec2){0, 0});
@@ -175,6 +175,43 @@ int main(void)
 		}
 		#ifndef NO_EDITOR
 		editor_end_poll();
+		#endif
+
+		#ifndef NO_EDITOR
+		/* Skip editor aiming for this first implementation. */
+		#else
+		{
+			int mouse_x, mouse_y;
+			vec2 mouse_game;
+
+			SDL_GetMouseState(&mouse_x, &mouse_y);
+
+			if (r_screen_to_game(mouse_x, mouse_y,
+					     &mouse_game)) {
+				transform p_t = transform_get(player);
+				transform c_t = transform_get(camera);
+
+				vec2 p_pos = transform_position(p_t);
+				vec2 c_pos = transform_position(c_t);
+
+				vec2 mouse_world = {
+					c_pos.x + mouse_game.x -
+					GAME_VIEW_WIDTH * 0.5f,
+					c_pos.y - mouse_game.y +
+					GAME_VIEW_HEIGHT * 0.5f
+				};
+
+				float dx = mouse_world.x - p_pos.x;
+				float dy = mouse_world.y - p_pos.y;
+
+				if (dx * dx + dy * dy > 0.0001f) {
+					float angle = atan2f(dy, dx) *
+						(180.0f / PI);
+
+					transform_set_rotation(p_t, angle);
+				}
+			}
+		}
 		#endif
 
 		/* update player input */

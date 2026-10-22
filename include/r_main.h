@@ -26,6 +26,8 @@
 #include <SDL2/SDL.h>
 #include <stdbool.h>
 
+#include <gmath.h>
+
 typedef SDL_Texture *GameTexture;
 
 /*
@@ -74,5 +76,7 @@ void r_render_texture_x(GameTexture, SDL_FRect *, float);
 
 /* presents the image to the window */
 void r_present(void);
+
+bool r_screen_to_game(int mouse_x, int mouse_y, vec2 *out);
 
 #endif /* R_MAIN_H */

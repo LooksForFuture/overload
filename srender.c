@@ -54,6 +54,7 @@ void srender_draw_all(vec2 camera)
 		transform t;
 		/* vec3 color; */
 		vec2 p, s;
+		float r;
 		GameTexture sprite;
 
 		t = transform_get(srender_data.rev_map[i]);
@@ -63,12 +64,13 @@ void srender_draw_all(vec2 camera)
 		sprite = srender_data.sprite[i];
 		p = transform_position(t);
 		s = transform_scale(t);
+		r = transform_rotation(t);
 		/* r_set_draw_color(color.x, color.y ,color.z, 255); */
-		r_render_texture(sprite, &(SDL_FRect){
+		r_render_texture_x(sprite, &(SDL_FRect){
 				p.x + GAME_VIEW_WIDTH / 2 -
 				s.x / 2 - camera.x,
 				-p.y + GAME_VIEW_HEIGHT / 2 -
 				s.y / 2 + camera.y,
-				s.x, s.y});
+				s.x, s.y}, -r);
 	}
 }

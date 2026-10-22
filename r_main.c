@@ -205,3 +205,20 @@ void r_present(void)
 {
 	SDL_RenderPresent(renderer);
 }
+
+bool r_screen_to_game(int mouse_x, int mouse_y, vec2 *out)
+{
+	float scale = render_area.h / (float)GAME_VIEW_HEIGHT;
+	if (scale <= 0.0f) return false;
+
+	float x = (mouse_x - render_area.x) / scale;
+	float y = (mouse_y - render_area.y) / scale;
+
+	if (x < 0.0f || x >= GAME_VIEW_WIDTH ||
+	    y < 0.0f || y >= GAME_VIEW_HEIGHT) return false;
+
+	out->x = x;
+	out->y = y;
+
+	return true;
+}

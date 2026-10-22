@@ -3,13 +3,12 @@
 
 #include <SDL2/SDL.h>
 
+#include <gmath.h>
+
 #include <stdbool.h>
 
 typedef struct {
-	struct {
-		float x;
-		float y;
-	} movement;
+	vec2 movement;
 
 	struct {
 		bool dodge;
