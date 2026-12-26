@@ -2,6 +2,7 @@
 #define COLLIDER_H
 
 #include <component.h>
+
 #include <gmath.h>
 
 typedef struct {

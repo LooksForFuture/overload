@@ -18,7 +18,7 @@ typedef struct {
 	bool pending;
 	int components[COMPONENT_COUNT];
 	int component_count;
-	char name[32];
+	/*char name[32];*/
 } EntityDesc;
 static EntityDesc entities[MAX_ENTITY_COUNT];
 static EntityIndex next_entity = 1;
@@ -42,7 +42,7 @@ void init_entities(void)
 			false,
 			{0},
 			0,
-			"entity"
+			/*"entity"*/
 		};
 	}
 	entities[MAX_ENTITY_COUNT-1] = (EntityDesc){
@@ -51,7 +51,7 @@ void init_entities(void)
 		false,
 		{0},
 		0,
-		"entity"
+		/*"entity"*/
 	};
 
 	destroy_pending.items = NULL;
@@ -90,7 +90,7 @@ Entity create_entity(void)
 		false,
 		{0},
 		0,
-		{0}
+		/*{0}*/
 	};
 	*entity = new_entity;
 
@@ -208,7 +208,7 @@ Entity get_root_entity(void)
 	return root_entity;
 }
 
-
+/*
 const char *get_entity_name(Entity ent)
 {
 	EntityDesc *entity;
@@ -218,3 +218,4 @@ const char *get_entity_name(Entity ent)
 
 	return entity->name;
 }
+*/

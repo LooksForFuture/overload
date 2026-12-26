@@ -73,7 +73,6 @@
   shutdown (no reliance on other components)
 */
 
-#include <gamedef.h>
 #include <entity.h>
 #include <all_components.h>
 #include <dsa.h>
